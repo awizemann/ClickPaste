@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let library = LibraryModel()
     private let recents = RecentsStore()
     private let loginItem = LoginItem()
+    let updater = AppUpdater()
     private let refusedNotice = RefusedPasteNotice()
     private lazy var paster = Paster { [weak self] reason in self?.pasteRefused(reason) }
     private let blankValues = BlankValuesStore()
@@ -33,11 +34,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var rightClickTap = RightClickTap { [weak self] in self?.showMenu() }
     private lazy var hotKey = HotKeyTrigger(hotKey: settings.hotKey) { [weak self] in self?.showMenu() }
     private lazy var shortcut = ShortcutSetting(store: settings, trigger: hotKey)
-    private lazy var settingsWindow = SettingsWindowController(shortcut: shortcut) { [unowned self] in
+    private lazy var settingsWindow = SettingsWindowController(shortcut: shortcut, showsUpdates: updater.isAvailable) { [unowned self] in
         SettingsView(
             store: settings,
             shortcut: shortcut,
             loginItem: loginItem,
+            updater: updater,
             permission: permission,
             libraryPlacement: library.placement,
             onRightClickTriggerChanged: { [weak self] in self?.updateRightClickTap() },

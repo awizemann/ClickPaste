@@ -21,6 +21,11 @@ struct ClickPasteApp: App {
                 appDelegate.openSettings()
             }
             .keyboardShortcut(",")
+            if appDelegate.updater.isAvailable {
+                Button("Check for Updates…") {
+                    appDelegate.updater.checkForUpdates()
+                }
+            }
             Divider()
             Button("Quit ClickPaste") {
                 NSApplication.shared.terminate(nil)

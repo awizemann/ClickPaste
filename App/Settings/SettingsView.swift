@@ -6,12 +6,21 @@ struct SettingsView: View {
     let store: SettingsStore
     let shortcut: ShortcutSetting
     let loginItem: LoginItem
+    let updater: AppUpdater
     let permission: AccessibilityPermission
     /// Where the library is; shown in the Library section.
     let libraryPlacement: LibraryPlacement
     /// Called after the Option + right-click toggle changed (the setting is already stored).
     let onRightClickTriggerChanged: () -> Void
     let onShowLibraryInFinder: () -> Void
+
+    /// Mirrors the updater's own setting so the toggle redraws; written back on change.
+    @State private var checksForUpdates = false
+
+    /// The app's version as shown, for example "0.2.0".
+    private static var versionText: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
 
     var body: some View {
         Form {
@@ -47,6 +56,18 @@ struct SettingsView: View {
                 }
             }
 
+            if updater.isAvailable {
+                Section("Updates") {
+                    Toggle("Check for updates automatically", isOn: $checksForUpdates)
+                        .onChange(of: checksForUpdates) { _, enabled in
+                            updater.checksAutomatically = enabled
+                        }
+                    LabeledContent("Version \(Self.versionText)") {
+                        Button("Check Now…") { updater.checkForUpdates() }
+                    }
+                }
+            }
+
             Section("Permission") {
                 LabeledContent {
                     if permission.isGranted {
@@ -78,7 +99,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear { loginItem.refresh() }
+        .onAppear {
+            loginItem.refresh()
+            checksForUpdates = updater.checksAutomatically
+        }
         .onDisappear { shortcut.cancelRecording() }
     }
 

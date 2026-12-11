@@ -120,6 +120,10 @@ cp Config/Local.example.xcconfig Config/Local.xcconfig
 - For iCloud sync, switch on the `CODE_SIGN_ENTITLEMENTS` line. This needs a paid developer team, and your Apple account added in Xcode > Settings > Accounts. Xcode registers an iCloud container for your bundle identifier the first time you build with `-allowProvisioningUpdates` (or from the Xcode window).
 - If you are not the original author, also set your own `PRODUCT_BUNDLE_IDENTIFIER`; the iCloud container follows it.
 
+### Updates
+
+Release builds update themselves with [Sparkle](https://sparkle-project.org): about once a day ClickPaste reads `appcast.xml` from this repository and installs a newer build if there is one. Only builds signed with the project's update key are accepted. "Check for Updates…" in the menu bar item checks at once, and Settings has a switch for the automatic check. Builds made for development (the Debug configuration) never update themselves.
+
 ### A notarised build
 
 `Tools/release.sh` produces a Developer ID signed, notarised and stapled app plus a zip, in `build/release/`. It needs a Developer ID Application certificate in your keychain and a `notarytool` keychain profile; the script's header explains the one-time setup.
@@ -127,6 +131,8 @@ cp Config/Local.example.xcconfig Config/Local.xcconfig
 ```sh
 NOTARY_PROFILE=<your-profile-name> Tools/release.sh
 ```
+
+The script also signs the zip for Sparkle and rewrites `appcast.xml`, then prints the two commands that publish the update: a GitHub release with the zip, and a push of `appcast.xml`. The signing key lives in the login keychain; a fork needs its own key and its own feed address (see the script's header and `App/Updates/AppUpdater.swift`).
 
 ## Development
 

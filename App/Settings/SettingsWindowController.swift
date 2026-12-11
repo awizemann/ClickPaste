@@ -4,7 +4,10 @@ import SwiftUI
 /// Owns the Settings window: made on first open, reused afterwards.
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate {
-    private static let contentSize = NSSize(width: 520, height: 470)
+    /// The Updates section (release builds only) needs the extra height.
+    private var contentSize: NSSize { NSSize(width: 520, height: showsUpdates ? 590 : 470) }
+
+    private let showsUpdates: Bool
 
     private let makeContent: () -> SettingsView
     private let shortcut: ShortcutSetting
@@ -12,9 +15,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     /// - Parameters:
     ///   - shortcut: Its recording is cancelled when the window closes or stops being key.
+    ///   - showsUpdates: Whether the contents include the Updates section.
     ///   - makeContent: Builds the window's contents the first time it opens.
-    init(shortcut: ShortcutSetting, makeContent: @escaping () -> SettingsView) {
+    init(shortcut: ShortcutSetting, showsUpdates: Bool, makeContent: @escaping () -> SettingsView) {
         self.shortcut = shortcut
+        self.showsUpdates = showsUpdates
         self.makeContent = makeContent
     }
 
@@ -29,17 +34,17 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     private func makeWindow() -> NSWindow {
         let window = ClosableWindow(
-            contentRect: NSRect(origin: .zero, size: Self.contentSize),
+            contentRect: NSRect(origin: .zero, size: contentSize),
             styleMask: [.titled, .closable],
             backing: .buffered, defer: false
         )
         window.title = "ClickPaste Settings"
         window.isReleasedWhenClosed = false
         window.delegate = self
-        let host = NSHostingController(rootView: makeContent().frame(width: Self.contentSize.width, height: Self.contentSize.height))
+        let host = NSHostingController(rootView: makeContent().frame(width: contentSize.width, height: contentSize.height))
         host.sizingOptions = []
         window.contentViewController = host
-        window.setContentSize(Self.contentSize)
+        window.setContentSize(contentSize)
         window.center()
         return window
     }

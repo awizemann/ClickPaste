@@ -8,6 +8,9 @@ options:
 packages:
   ClickPasteCore:
     path: Packages/ClickPasteCore
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.6.0
 
 targets:
   ClickPaste:
@@ -21,6 +24,7 @@ targets:
     dependencies:
       - package: ClickPasteCore
         product: ClickPasteCore
+      - package: Sparkle
 
 schemes:
   ClickPaste:
