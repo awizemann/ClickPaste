@@ -135,6 +135,8 @@ Release builds update themselves with [Sparkle](https://sparkle-project.org): ab
 NOTARY_PROFILE=<your-profile-name> Tools/release.sh
 ```
 
+Before running it, raise the version in `Config/Base.xcconfig` and write the release notes in `ReleaseNotes/<version>.md`; the script refuses to run without them, and they appear in the update window and on the GitHub release.
+
 The script also signs the zip for Sparkle and rewrites `appcast.xml`, then prints the two commands that publish the update: a GitHub release with the zip, and a push of `appcast.xml`. The signing key lives in the login keychain; a fork needs its own key and its own feed address (see the script's header and `App/Updates/AppUpdater.swift`).
 
 ## Development

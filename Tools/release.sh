@@ -12,8 +12,12 @@
 #
 # Publishing is left to you, and the script prints the commands at the end: upload the zip as
 # a GitHub release, then commit and push appcast.xml. Installed copies update only once both
-# are done. Before each release raise MARKETING_VERSION and CURRENT_PROJECT_VERSION in
-# Config/Base.xcconfig; Sparkle compares CURRENT_PROJECT_VERSION.
+# are done. Before each release:
+#   - raise MARKETING_VERSION and CURRENT_PROJECT_VERSION in Config/Base.xcconfig (Sparkle
+#     compares CURRENT_PROJECT_VERSION);
+#   - write ReleaseNotes/<version>.md, in plain language for the people using the app. The
+#     script refuses to run without it. The notes are put in the feed, so the update window
+#     shows them, and the same file is used for the GitHub release.
 #
 # One-time setup:
 #   - Config/Local.xcconfig with your DEVELOPMENT_TEAM (see Config/Local.example.xcconfig).
@@ -90,6 +94,8 @@ if [[ "$NOTARIZE" -eq 1 ]]; then
     [[ -n "$KEYCHAIN_KEY" ]] || fail "no Sparkle key for account '$SPARKLE_ACCOUNT' in the keychain (see the header)"
     [[ "$KEYCHAIN_KEY" == "$EMBEDDED_KEY" ]] \
         || fail "the Sparkle key in the keychain does not match SUPublicEDKey in Config/Info.plist"
+    NOTES="$ROOT/ReleaseNotes/$VERSION.md"
+    [[ -s "$NOTES" ]] || fail "write the release notes first: ReleaseNotes/$VERSION.md is missing or empty"
     if [[ -f appcast.xml ]] && grep -q "<sparkle:version>$BUILD</sparkle:version>" appcast.xml; then
         fail "build $BUILD is already in appcast.xml; raise CURRENT_PROJECT_VERSION in Config/Base.xcconfig"
     fi
@@ -155,20 +161,26 @@ if [[ "$NOTARIZE" -eq 1 ]]; then
     FEED="$OUT/feed"
     mkdir -p "$FEED"
     cp "$ZIP" "$FEED/"
+    # A notes file named like the zip becomes that release's notes; --embed-release-notes
+    # writes them into the feed itself, so the update window shows them with nothing else hosted.
+    cp "$NOTES" "$FEED/ClickPaste-$VERSION.md"
     # Start from the published feed so earlier releases stay listed.
     [[ -f appcast.xml ]] && cp appcast.xml "$FEED/appcast.xml"
     # --maximum-versions 0: keep every earlier release in the feed (the default keeps three).
-    "$SPARKLE_BIN/generate_appcast" --account "$SPARKLE_ACCOUNT" --maximum-versions 0 \
+    "$SPARKLE_BIN/generate_appcast" --account "$SPARKLE_ACCOUNT" --maximum-versions 0 --embed-release-notes \
         --download-url-prefix "https://github.com/$REPO/releases/download/v$VERSION/" \
         --link "https://github.com/$REPO" \
         -o "$FEED/appcast.xml" "$FEED" >"$OUT/appcast.log" 2>&1 || fail "generate_appcast failed; see $OUT/appcast.log"
     grep -q "<sparkle:version>$BUILD</sparkle:version>" "$FEED/appcast.xml" \
         || fail "the new build is missing from the feed; see $OUT/appcast.log"
     grep -q 'sparkle:edSignature=' "$FEED/appcast.xml" || fail "the feed entry has no signature"
+    # The newest release is the first item; its notes must be there.
+    awk '/<item>/{n++} n==1' "$FEED/appcast.xml" | grep -q '<description' \
+        || fail "the release notes are missing from the feed; see $OUT/appcast.log"
     cp "$FEED/appcast.xml" appcast.xml
     rm -rf "$FEED"
 
     printf '\nTo publish (installed copies update once both are done):\n'
-    printf '  gh release create v%s "%s" --title "ClickPaste %s" --notes "<what changed>"\n' "$VERSION" "$ZIP" "$VERSION"
+    printf '  gh release create v%s "%s" --title "ClickPaste %s" --notes-file "%s"\n' "$VERSION" "$ZIP" "$VERSION" "$NOTES"
     printf '  git add appcast.xml && git commit -m "Publish ClickPaste %s update feed" && git push\n' "$VERSION"
 fi
