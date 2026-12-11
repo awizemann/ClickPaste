@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClickPaste library window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+input,textarea{font:inherit;color:inherit}
+a{color:#4A4A50}a:hover{color:#1D1D1F}
+</style>
+</helmet>
+<div style="width: 1120px; height: 720px; box-sizing: border-box; padding: 32px; background: #E4E6EB; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 13px; color: #1D1D1F">
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; background: #FFFFFF; border: 1px solid #C9CBD1; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 44px rgba(20, 24, 40, 0.22)">
+
+<nav aria-label="Folders" style="width: 216px; flex-shrink: 0; box-sizing: border-box; padding: 14px 10px 12px; background: #F1F2F4; border-right: 1px solid #DCDEE3; display: flex; flex-direction: column; gap: 2px">
+<div aria-hidden="true" style="display: flex; gap: 8px; padding: 2px 6px 16px">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5F57"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FEBC2E"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #28C840"></span>
+</div>
+<button style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px"><span>All Entries</span><span style="color: #636368">12</span></button>
+<button style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px"><span>Recently Used</span><span style="color: #636368">5</span></button>
+<div style="padding: 16px 10px 4px; font-size: 11px; font-weight: 600; color: #636368">Folders</div>
+<button style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px"><span>Signatures</span><span style="color: #636368">2</span></button>
+<button style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px"><span>Prompts</span><span style="color: #636368">4</span></button>
+<button aria-current="true" style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px; background: #D9DBE1; font-weight: 600"><span>Commands</span><span style="font-weight: 400; color: #4A4A50">5</span></button>
+<button style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px"><span>Notes</span><span style="color: #636368">1</span></button>
+<button style="padding: 6px 10px; border-radius: 6px; color: #636368">+ New Folder</button>
+<div style="margin-top: auto; padding: 10px; border-top: 1px solid #DCDEE3; display: flex; gap: 8px; align-items: center; font-size: 11px; color: #636368">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5h7a3 3 0 0 0 .4-5.97A4 4 0 0 0 4.2 7.1 2.75 2.75 0 0 0 4.5 12.5z"/></svg>
+<span>Synced with iCloud, just now</span>
+</div>
+</nav>
+
+<section aria-label="Entries in Commands" style="width: 292px; flex-shrink: 0; box-sizing: border-box; border-right: 1px solid #DCDEE3; display: flex; flex-direction: column">
+<div style="display: flex; gap: 8px; align-items: center; padding: 12px; border-bottom: 1px solid #E6E7EB">
+<input type="search" aria-label="Search entries" placeholder="Search" style="flex: 1; min-width: 0; box-sizing: border-box; height: 28px; padding: 0 10px; border: 1px solid #D0D2D8; border-radius: 7px; background: #F6F6F8">
+<button aria-label="New entry" style="width: 28px; height: 28px; border-radius: 7px; border: 1px solid #D0D2D8; text-align: center; font-size: 17px; line-height: 24px">+</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px">
+<button style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px">
+<span style="font-weight: 600">git new branch</span>
+<span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: #636368">git checkout -b {&#8288;{branch}&#8288;}</span>
+</button>
+<button aria-current="true" style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px; background: {{accent}}; color: #FFFFFF">
+<span style="font-weight: 600">ssh</span>
+<span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px">ssh {&#8288;{user}&#8288;}@{&#8288;{host:example.com}&#8288;}</span>
+</button>
+<button style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px">
+<span style="font-weight: 600">docker logs</span>
+<span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: #636368">docker logs -f {&#8288;{container}&#8288;} --tail…</span>
+</button>
+<button style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px">
+<span style="font-weight: 600">Flush DNS cache</span>
+<span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: #636368">sudo dscacheutil -flushcache</span>
+</button>
+<button style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 8px">
+<span style="font-weight: 600">Find large files</span>
+<span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: #636368">find {&#8288;{folder:.}&#8288;} -size +{&#8288;{size}&#8288;}</span>
+</button>
+</div>
+</section>
+
+<section aria-label="Edit entry" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="entry-title" style="font-size: 11px; font-weight: 600; color: #636368">Menu title</label>
+<input id="entry-title" value="ssh" style="box-sizing: border-box; height: 34px; padding: 0 10px; border: 1px solid #D0D2D8; border-radius: 7px; font-size: 15px; font-weight: 600">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div id="entry-text-label" style="font-size: 11px; font-weight: 600; color: #636368">Text to insert</div>
+<div role="textbox" aria-multiline="true" aria-labelledby="entry-text-label" tabindex="0" style="box-sizing: border-box; height: 150px; padding: 12px; border: 1px solid #D0D2D8; border-radius: 7px; box-shadow: 0 0 0 3px rgba(110, 110, 115, 0.28); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; line-height: 22px">ssh <span style="padding: 2px 5px; border-radius: 5px; background: #FCEBD3; color: #8A4B00">{&#8288;{user}&#8288;}</span>@<span style="padding: 2px 5px; border-radius: 5px; background: #FCEBD3; color: #8A4B00">{&#8288;{host:example.com}&#8288;}</span></div>
+<div style="font-size: 11px; color: #636368">Write {&#8288;{name}&#8288;} for a blank to fill in, or {&#8288;{name:default}&#8288;} to suggest a value.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; color: #636368">Blanks in this entry</div>
+<div style="border: 1px solid #E0E1E6; border-radius: 8px">
+<div style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 9px 12px; border-bottom: 1px solid #E0E1E6"><span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #8A4B00">user</span><span style="color: #636368">No suggested value. Remembers what you typed last.</span></div>
+<div style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 9px 12px"><span style="font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #8A4B00">host</span><span style="color: #636368">Suggests example.com</span></div>
+</div>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #E6E7EB">
+<button style="height: 28px; padding: 0 12px; border: 1px solid #D0D2D8; border-radius: 7px; color: #B3261E">Delete</button>
+<button style="height: 28px; padding: 0 12px; border: 1px solid #D0D2D8; border-radius: 7px">Try It</button>
+<span style="margin-left: auto; font-size: 11px; color: #636368">Saved as Commands/ssh.txt</span>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E6E73","options":["#6E6E73","#0A64D6","#8A3FA0","#B4530A"]},"$preview":{"width":1120,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#6E6E73' };
+}
+}
+</script>
+</body>
+</html>
