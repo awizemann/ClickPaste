@@ -3,6 +3,15 @@
     <channel>
         <title>ClickPaste</title>
         <item>
+            <title>0.2.1</title>
+            <pubDate>Fri, 11 Dec 2026 13:32:42 -0800</pubDate>
+            <link>https://github.com/awizemann/ClickPaste</link>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/awizemann/ClickPaste/releases/download/v0.2.1/ClickPaste-0.2.1.zip" length="2000185" type="application/octet-stream" sparkle:edSignature="Jp/e1toYC5UdDzpdchvgti5c4QAcy7qM5WvI8peVR+5lc62LMA6e4K0INws8N7+JwYA/FGzoElP6fQphk/bBDA=="/>
+        </item>
+        <item>
             <title>0.2.0</title>
             <pubDate>Fri, 11 Dec 2026 11:36:57 -0800</pubDate>
             <link>https://github.com/awizemann/ClickPaste</link>
