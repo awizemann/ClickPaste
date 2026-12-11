@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             shortcut: shortcut,
             loginItem: loginItem,
             permission: permission,
-            libraryPath: library.location.path,
+            libraryPlacement: library.placement,
             onRightClickTriggerChanged: { [weak self] in self?.updateRightClickTap() },
             onShowLibraryInFinder: { [weak self] in self?.library.showInFinder() }
         )

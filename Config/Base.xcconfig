@@ -11,7 +11,14 @@ MACOSX_DEPLOYMENT_TARGET = 15.0
 SWIFT_VERSION = 6.0
 
 // Info.plist is generated from build settings. Menu bar only: no Dock icon.
+// Config/Info.plist adds only what build settings cannot express (the iCloud Drive folder);
+// Xcode merges it with the generated keys.
 GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = Config/Info.plist
+// Xcode expands $(...) only in Info.plist values, and the container identifier is a key, so the
+// file is run through the C preprocessor with the bundle identifier as a macro.
+INFOPLIST_PREPROCESS = YES
+INFOPLIST_PREPROCESSOR_DEFINITIONS = CLICKPASTE_BUNDLE_IDENTIFIER=$(PRODUCT_BUNDLE_IDENTIFIER)
 INFOPLIST_KEY_LSUIElement = YES
 INFOPLIST_KEY_CFBundleDisplayName = ClickPaste
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity

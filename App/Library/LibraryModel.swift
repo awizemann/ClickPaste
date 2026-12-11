@@ -9,8 +9,10 @@ import os
 /// window share one copy of it.
 @MainActor
 final class LibraryModel {
+    /// Where the library folder is, and why; decided once at launch.
+    let placement: LibraryPlacement
     /// The library folder.
-    let location: URL
+    var location: URL { placement.url }
     /// Holds the current tree and makes every edit to the library.
     let editor: LibraryEditor
     /// The latest tree read from disk (or written by the library window).
@@ -18,15 +20,19 @@ final class LibraryModel {
 
     private let store: LibraryStore
     private var watchTask: Task<Void, Never>?
+    /// Adoption, downloads and conflicts, when the library is in iCloud.
+    private var iCloudMonitor: ICloudLibraryMonitor?
     private let logger = Logger(subsystem: "com.clickpaste.app", category: "Library")
 
-    init(location: URL = LibraryLocation.resolve()) {
-        self.location = location
-        store = LibraryStore(root: location)
+    init(placement: LibraryPlacement = LibraryLocation.resolve()) {
+        self.placement = placement
+        store = LibraryStore(root: placement.url)
         editor = LibraryEditor(store: store)
     }
 
-    /// Creates and seeds the library on first run, reads it, and starts following changes.
+    /// Creates and seeds the library on first run, reads it, and starts following changes. For a
+    /// library in iCloud it also starts the iCloud monitor, which does any first-time setup in
+    /// the background.
     func start() {
         guard watchTask == nil else { return }
         prepareFolder()
@@ -37,11 +43,22 @@ final class LibraryModel {
             }
             logger.error("Stopped following library changes at \(store.root.path, privacy: .public)")
         }
+        if case .iCloud = placement {
+            let monitor = ICloudLibraryMonitor(
+                store: store,
+                localLibrary: LibraryLocation.localDefault,
+                usesQuery: ICloudContainer.testFolder() == nil
+            )
+            monitor.start()
+            iCloudMonitor = monitor
+        }
     }
 
     func stop() {
         watchTask?.cancel()
         watchTask = nil
+        iCloudMonitor?.stop()
+        iCloudMonitor = nil
     }
 
     /// Opens the library folder in Finder.
@@ -49,9 +66,18 @@ final class LibraryModel {
         NSWorkspace.shared.open(location)
     }
 
-    /// Seeds the starter entries only when the folder did not exist at all; an existing folder,
-    /// empty or not, is left alone.
+    /// Local or custom folder: seeds the starter entries only when the folder did not exist at
+    /// all; an existing folder, empty or not, is left alone. iCloud folder: only creates it if
+    /// missing; whether to seed is decided by the iCloud monitor once it knows what iCloud holds.
     private func prepareFolder() {
+        if case .iCloud = placement {
+            do {
+                try store.createRootIfNeeded()
+            } catch {
+                logger.error("Could not create the iCloud library folder: \(String(describing: error), privacy: .public)")
+            }
+            return
+        }
         guard !FileManager.default.fileExists(atPath: location.path) else { return }
         do {
             try store.createRootIfNeeded()

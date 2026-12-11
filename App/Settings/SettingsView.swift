@@ -7,7 +7,8 @@ struct SettingsView: View {
     let shortcut: ShortcutSetting
     let loginItem: LoginItem
     let permission: AccessibilityPermission
-    let libraryPath: String
+    /// Where the library is; shown in the Library section.
+    let libraryPlacement: LibraryPlacement
     /// Called after the Option + right-click toggle changed (the setting is already stored).
     let onRightClickTriggerChanged: () -> Void
     let onShowLibraryInFinder: () -> Void
@@ -66,16 +67,35 @@ struct SettingsView: View {
                     Button("Show in Finder", action: onShowLibraryInFinder)
                 } label: {
                     Text("Library folder")
-                    Text(libraryPath)
+                    Text(libraryLocationText)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .help(libraryPath)
+                        .help(libraryPlacement.url.path)
+                    if let caption = libraryCaption {
+                        Text(caption)
+                    }
                 }
             }
         }
         .formStyle(.grouped)
         .onAppear { loginItem.refresh() }
         .onDisappear { shortcut.cancelRecording() }
+    }
+
+    /// Where the library is, as shown: "iCloud Drive › ClickPaste" in iCloud, else the folder path.
+    private var libraryLocationText: String {
+        if case .iCloud = libraryPlacement { return "iCloud Drive › ClickPaste" }
+        return libraryPlacement.url.path
+    }
+
+    /// One line on whether the library syncs, or `nil` for a folder given by hand.
+    private var libraryCaption: String? {
+        switch libraryPlacement {
+        case .iCloud: "Syncs to your other Macs signed in to the same Apple Account."
+        case .local(_, .signedOut): "On this Mac only. Sign in to iCloud Drive to sync."
+        case .local(_, .notInThisBuild): "On this Mac only. This build was made without iCloud."
+        case .custom: nil
+        }
     }
 
     /// The note under "Keyboard shortcut": the recorder's own message, else a warning when the

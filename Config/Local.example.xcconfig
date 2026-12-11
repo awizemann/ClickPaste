@@ -7,3 +7,8 @@ CODE_SIGN_IDENTITY = Apple Development
 
 // Optional: use your own bundle identifier.
 // PRODUCT_BUNDLE_IDENTIFIER = com.example.ClickPaste
+
+// Optional: turn on iCloud sync of the library. Needs a paid developer team (above); the first
+// build with this line in Xcode registers the iCloud container for your bundle identifier.
+// Without it the library is a local folder on this Mac.
+// CODE_SIGN_ENTITLEMENTS = Config/ClickPaste.entitlements

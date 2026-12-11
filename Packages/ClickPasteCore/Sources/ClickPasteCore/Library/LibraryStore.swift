@@ -14,6 +14,9 @@ public struct LibraryStore: Sendable {
     /// Seconds of quiet FSEvents waits for before reporting a burst of changes.
     private static let debounce: TimeInterval = 0.25
 
+    /// File extensions (lowercase) that count as entries.
+    public static var entryExtensions: Set<String> { LibraryScanner.entryExtensions }
+
     /// Creates a store for the library at `root`. Nothing is read or created yet.
     public init(root: URL) {
         self.root = root

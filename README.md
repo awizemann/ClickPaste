@@ -23,6 +23,20 @@ The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the
 - Each folder becomes a submenu.
 - `{{name}}` in the text is a blank you fill in before pasting; `{{name:default}}` gives it a default.
 
+## iCloud sync
+
+When the app is built with iCloud and the Mac is signed in to iCloud Drive, the library lives in iCloud Drive (shown as "ClickPaste" there) and syncs to your other Macs signed in to the same Apple Account. If two Macs change the same entry at once, both texts are kept: the other version becomes a separate entry called "Title (from Computer name)".
+
+Building with iCloud needs your own paid Apple developer team (see Building below) and one line in `Config/Local.xcconfig`:
+
+```
+CODE_SIGN_ENTITLEMENTS = Config/ClickPaste.entitlements
+```
+
+Xcode registers the iCloud container for your bundle identifier the first time it builds with that line. Without it, or when the Mac is not signed in to iCloud, the library is the local folder described above; Settings says which one is in use.
+
+The first time a Mac uses the iCloud library: if iCloud already has entries (from another Mac), those are used and the Mac's own local folder is left untouched; if iCloud is empty, the local library is copied in (the local folder stays as it was), or the starter entries are written when there is no local library. For testing, `-ICloudFolderPath /some/folder` makes the app treat that folder as its iCloud folder.
+
 ## The library window
 
 Choose "Open Library…" from the menu bar item or the pointer menu to manage entries in one window: folders on the left (with All Entries and Recently Used), the entries of the chosen folder (or search results from the whole library) in the middle, and the selected entry's menu title and text on the right, with its blanks highlighted and listed. The window edits the same files the menu reads, so every change shows up in the menu at once. Text is saved automatically shortly after you stop typing, and when you switch entries, close the window or quit. Deleting an entry or folder moves it to the Trash. To open the window at launch, set the `OpenLibraryAtLaunch` user default (for example `-OpenLibraryAtLaunch YES`).
