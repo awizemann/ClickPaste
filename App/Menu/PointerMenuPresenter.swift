@@ -1,0 +1,83 @@
+import AppKit
+import ClickPasteCore
+
+/// The app that was in front when the pointer menu opened: where a picked entry is pasted.
+struct PasteTarget {
+    /// `nil` if no app was in front (the paste is then refused).
+    let app: NSRunningApplication?
+}
+
+/// Builds the pointer menu from a library folder and pops it up at the mouse location without
+/// activating ClickPaste, so the app the user is working in stays in front.
+@MainActor
+final class PointerMenuPresenter: NSObject {
+    private let library: () -> Folder
+    private let onPick: (Entry, PasteTarget) -> Void
+    private var isOpen = false
+    private var pickedEntry: Entry?
+
+    /// - Parameters:
+    ///   - library: Returns the library to show, read each time the menu opens.
+    ///   - onPick: Called after the menu has closed with the picked entry and the app that was in
+    ///     front when it opened.
+    init(library: @escaping () -> Folder, onPick: @escaping (Entry, PasteTarget) -> Void) {
+        self.library = library
+        self.onPick = onPick
+    }
+
+    /// Shows the menu at the pointer. Ignored while the menu is already open.
+    func show() {
+        guard !isOpen else { return }
+        let target = PasteTarget(app: NSWorkspace.shared.frontmostApplication)
+        let root = library()
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addContents(of: root, to: menu)
+        if !menu.items.isEmpty {
+            menu.addItem(.separator())
+        }
+        // No windows yet for these two; later slices enable them.
+        menu.addItem(disabledItem("Open Library…"))
+        menu.addItem(disabledItem("Settings…"))
+
+        isOpen = true
+        pickedEntry = nil
+        // `popUp` runs the menu's own tracking loop and returns once it closes. With no view,
+        // it does not activate this app.
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        isOpen = false
+
+        if let entry = pickedEntry {
+            pickedEntry = nil
+            onPick(entry, target)
+        }
+    }
+
+    /// Root-level entries first, then each non-empty folder as a submenu.
+    private func addContents(of folder: Folder, to menu: NSMenu) {
+        for entry in folder.entries {
+            let item = NSMenuItem(title: entry.title, action: #selector(pick(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = entry
+            menu.addItem(item)
+        }
+        for subfolder in folder.subfolders where !subfolder.isEmpty {
+            let item = NSMenuItem(title: subfolder.name, action: nil, keyEquivalent: "")
+            let submenu = NSMenu(title: subfolder.name)
+            submenu.autoenablesItems = false
+            addContents(of: subfolder, to: submenu)
+            item.submenu = submenu
+            menu.addItem(item)
+        }
+    }
+
+    private func disabledItem(_ title: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.isEnabled = false
+        return item
+    }
+
+    @objc private func pick(_ sender: NSMenuItem) {
+        pickedEntry = sender.representedObject as? Entry
+    }
+}

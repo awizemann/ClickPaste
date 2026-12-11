@@ -2,12 +2,15 @@ import SwiftUI
 
 /// ClickPaste entry point: a menu bar item with no windows and no Dock icon (`LSUIElement`).
 ///
-/// AppKit pieces (event handling, the pointer menu) will hang off an app delegate, added here with
-/// `@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate`.
+/// AppKit pieces (event handling, the pointer menu) hang off `AppDelegate`.
 @main
 struct ClickPasteApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         MenuBarExtra("ClickPaste", systemImage: "doc.on.clipboard") {
+            PermissionStatusMenuItems(permission: appDelegate.permission)
+            Divider()
             Button("Quit ClickPaste") {
                 NSApplication.shared.terminate(nil)
             }
