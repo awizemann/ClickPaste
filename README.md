@@ -1,112 +1,161 @@
-# ClickPaste
+<p align="center">
+  <img src="assets/icon.png" width="128" height="128" alt="ClickPaste app icon">
+</p>
 
-ClickPaste is a macOS menu bar utility for pasting saved text. Hold Option and right-click in any app to open a menu at the pointer; pick an entry and its text is pasted where you were working. Entries are plain text files kept in folders, and each folder becomes a submenu.
+<h1 align="center">ClickPaste</h1>
 
-## Status
+<p align="center">
+  <strong>Your saved text, one right-click away, in any Mac app.</strong><br>
+  Hold Option and right-click, pick an entry, and it is pasted where you were typing.
+</p>
 
-Early development. The pointer menu, the library folder, the fill-in panel for blanks, the library window, the Settings window and the welcome window work.
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-15+-blue" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
+</p>
 
-## Using it
+<p align="center">
+  <img src="assets/screenshots/menu.png" width="412" alt="The ClickPaste menu open at the pointer, showing folders as submenus">
+</p>
 
-Open the menu at the pointer in any app with either trigger:
+ClickPaste is a small menu bar app for the text you type again and again: prompts, replies, signatures, shell commands. It keeps them as plain text files in folders, and puts them in a menu that opens at your pointer in whatever app you are using.
 
-- Option + right-click
-- Control + Option + V (you can change it in Settings)
+## What it does
 
-Option + right-click and the paste itself need the Accessibility permission. On first launch, and whenever the permission is missing, a welcome window explains it and has a button that opens System Settings; its status changes to granted as soon as you switch ClickPaste on. Pick an entry and its text is pasted where you were typing. If the entry has blanks, a small panel asks for them first: Return inserts, Esc cancels. If a paste is not possible (no permission, you switched apps, or the field uses secure input), a short notice near the pointer says why.
+- **Opens where you are.** Option + right-click, or a keyboard shortcut (Control + Option + V until you change it), opens the menu at the pointer in any app. Ordinary right-clicks are left alone.
+- **Pastes for you.** Pick an entry and its text goes in at the cursor. Whatever was on your clipboard is put back afterwards.
+- **Fills in the blanks.** Write `{{name}}` in an entry and ClickPaste asks for it before pasting. `{{name:default}}` suggests a value, and the last value you used is remembered.
+- **Plain files, your folders.** One `.txt` or `.md` file per entry. The file name is the menu title, each folder is a submenu. Edit them in the app or in any editor; changes show up in the menu at once.
+- **Syncs through iCloud.** With iCloud on, the library lives in iCloud Drive and is the same on every Mac signed in to your Apple Account.
+- **Stays out of the way.** No Dock icon, no window unless you ask for one, and it uses your Mac's accent colour.
 
-## The library
+## A quick tour
 
-The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the menu bar item has "Show Library in Finder"). It is created with a few starter entries the first time the app runs. To use another folder, set the `LibraryPath` user default, for example by launching with `-LibraryPath /some/folder`.
+### Blanks
 
-- One `.txt` or `.md` file per entry; the file name is the menu title and the contents are the text inserted.
+An entry such as `find {{folder:.}} -type f -size +{{size:100M}}` opens a small panel before it is pasted. The app you were working in stays in front; Return inserts and Esc cancels.
+
+<p align="center">
+  <img src="assets/screenshots/fill-in.png" width="552" alt="The fill-in panel asking for the folder and size blanks of a command, with a live preview">
+</p>
+
+### The library window
+
+Choose "Open Library…" from the menu to manage everything in one place: folders on the left, entries in the middle, the selected entry's title and text on the right with its blanks highlighted. Text is saved as you type, and deleting moves things to the Trash.
+
+<p align="center">
+  <img src="assets/screenshots/library.png" width="780" alt="The library window with folders, a list of entries and an editor showing highlighted blanks">
+</p>
+
+### Settings
+
+Switch the Option + right-click trigger on or off, record your own keyboard shortcut, open ClickPaste at login, and see where your library is kept.
+
+<p align="center">
+  <img src="assets/screenshots/settings.png" width="420" alt="The Settings window with triggers, open at login, the Accessibility permission and the library location">
+</p>
+
+## Getting it
+
+There is no packaged download yet, so for now you build it yourself (about two minutes, see [Building](#building)). You need macOS 15 or later.
+
+### The one permission
+
+ClickPaste needs the **Accessibility** permission, for two things only: noticing Option + right-click, and pressing Command + V for you. On first launch a welcome window explains this and opens the right page of System Settings. The keyboard shortcut works even before you grant it.
+
+If a paste cannot happen (the permission is missing, you switched apps, or you are in a password field), a short notice near the pointer says why. ClickPaste never types into password fields.
+
+## Your library
+
+- One `.txt` or `.md` file per entry. The file name is the menu title; the contents are what gets pasted.
 - Each folder becomes a submenu.
-- `{{name}}` in the text is a blank you fill in before pasting; `{{name:default}}` gives it a default.
+- `{{name}}` is a blank; `{{name:default}}` is a blank with a suggested value.
+- A few starter entries are written the first time, so the menu is not empty.
 
-## iCloud sync
+Where it lives:
 
-When the app is built with iCloud and the Mac is signed in to iCloud Drive, the library lives in iCloud Drive (shown as "ClickPaste" there) and syncs to your other Macs signed in to the same Apple Account. If two Macs change the same entry at once, both texts are kept: the other version becomes a separate entry called "Title (from Computer name)".
+| Situation | Library folder |
+| --- | --- |
+| Built with iCloud, Mac signed in to iCloud Drive | iCloud Drive › ClickPaste |
+| Otherwise | `~/Library/Application Support/ClickPaste/Library` |
 
-Building with iCloud needs your own paid Apple developer team (see Building below) and one line in `Config/Local.xcconfig`:
+Settings shows which one is in use, and the menu bar item has "Show Library in Finder".
 
-```
-CODE_SIGN_ENTITLEMENTS = Config/ClickPaste.entitlements
-```
+### iCloud sync
 
-Xcode registers the iCloud container for your bundle identifier the first time it builds with that line. Without it, or when the Mac is not signed in to iCloud, the library is the local folder described above; Settings says which one is in use.
-
-The first time a Mac uses the iCloud library: if iCloud already has entries (from another Mac), those are used and the Mac's own local folder is left untouched; if iCloud is empty, the local library is copied in (the local folder stays as it was), or the starter entries are written when there is no local library. For testing, `-ICloudFolderPath /some/folder` makes the app treat that folder as its iCloud folder.
-
-## The library window
-
-Choose "Open Library…" from the menu bar item or the pointer menu to manage entries in one window: folders on the left (with All Entries and Recently Used), the entries of the chosen folder (or search results from the whole library) in the middle, and the selected entry's menu title and text on the right, with its blanks highlighted and listed. The window edits the same files the menu reads, so every change shows up in the menu at once. Text is saved automatically shortly after you stop typing, and when you switch entries, close the window or quit. Deleting an entry or folder moves it to the Trash. To open the window at launch, set the `OpenLibraryAtLaunch` user default (for example `-OpenLibraryAtLaunch YES`).
-
-## Settings
-
-Choose "Settings…" from the menu bar item (Cmd-,) or the pointer menu:
-
-- **Triggers**: switch Option + right-click on or off (off means ordinary right-clicks are never even looked at), and set the keyboard shortcut. Click the shortcut, then press the new combination; it must include Control, Option or Command. Esc cancels, and "Reset" puts back Control + Option + V. If the system refuses a shortcut, the previous one stays.
-- **General**: open ClickPaste at login.
-- **Permission**: whether the Accessibility permission is granted, with a way to System Settings when it is not.
-- **Library**: where the library folder is, with "Show in Finder".
-
-Settings are kept in the app's user defaults (`HotKey`, `RightClickTriggerEnabled`, `HasSeenWelcome`). For testing, `-OpenSettingsAtLaunch YES` opens the Settings window and `-ShowWelcomeAtLaunch YES` the welcome window at launch.
-
-## Requirements
-
-- macOS 15 or later
-- Xcode with Swift 6 (developed with Xcode 27)
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) to generate the Xcode project
+- The first Mac to use iCloud copies its local library in. The local folder is left as it was.
+- A Mac that joins later uses what is already in iCloud and leaves its own local folder untouched.
+- If two Macs change the same entry at the same moment, both texts are kept: the other version appears as a separate entry called "Title (from Computer name)".
 
 ## Building
 
-1. Install XcodeGen:
+You need Xcode with Swift 6 (developed with Xcode 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
-   ```sh
-   brew install xcodegen
-   ```
+```sh
+brew install xcodegen
+```
 
-2. Optional: sign with your own Apple developer team. Copy the example config and set your team ID in it:
+```sh
+xcodegen generate
+```
 
-   ```sh
-   cp Config/Local.example.xcconfig Config/Local.xcconfig
-   ```
+```sh
+xcodebuild -project ClickPaste.xcodeproj -scheme ClickPaste -destination 'platform=macOS' build
+```
 
-   `Config/Local.xcconfig` is not tracked by git. Without it the app is signed to run locally on your Mac.
+Or open `ClickPaste.xcodeproj` in Xcode and press Cmd-R. Run `xcodegen generate` again whenever `project.yml` changes.
 
-3. Generate the Xcode project (run again whenever `project.yml` changes):
+Out of the box the app is signed to run on your own Mac and keeps its library in the local folder.
 
-   ```sh
-   xcodegen generate
-   ```
+### Signing with your own team, and iCloud
 
-4. Build and test from the command line:
+Copy the example config and fill it in. `Config/Local.xcconfig` is not tracked by git.
 
-   ```sh
-   xcodebuild -project ClickPaste.xcodeproj -scheme ClickPaste -destination 'platform=macOS' build
-   xcodebuild -project ClickPaste.xcodeproj -scheme ClickPaste -destination 'platform=macOS' test
-   ```
+```sh
+cp Config/Local.example.xcconfig Config/Local.xcconfig
+```
 
-   The core library can also be tested on its own:
+- Set `DEVELOPMENT_TEAM` to your Apple developer team. Signing with a team also means macOS keeps the Accessibility permission across rebuilds.
+- For iCloud sync, switch on the `CODE_SIGN_ENTITLEMENTS` line. This needs a paid developer team, and your Apple account added in Xcode > Settings > Accounts. Xcode registers an iCloud container for your bundle identifier the first time you build with `-allowProvisioningUpdates` (or from the Xcode window).
+- If you are not the original author, also set your own `PRODUCT_BUNDLE_IDENTIFIER`; the iCloud container follows it.
 
-   ```sh
-   cd Packages/ClickPasteCore && swift test
-   ```
+### A notarised build
 
-   Or open `ClickPaste.xcodeproj` in Xcode and use Product > Run (Cmd-R) or Product > Test (Cmd-U).
+`Tools/release.sh` produces a Developer ID signed, notarised and stapled app plus a zip, in `build/release/`. It needs a Developer ID Application certificate in your keychain and a `notarytool` keychain profile; the script's header explains the one-time setup.
 
-## Layout
+```sh
+NOTARY_PROFILE=<your-profile-name> Tools/release.sh
+```
 
-- `App/` – the macOS app target
-- `Packages/ClickPasteCore/` – the app's core logic as a local Swift package, with its tests
-- `Config/` – build settings (`Base.xcconfig`) and the optional local signing config
-- `project.yml` – the XcodeGen spec the Xcode project is generated from
+## Development
 
-## Testing
+Layout:
 
-Unit tests run with the `xcodebuild … test` command above.
+- `App/`: the macOS app target
+- `Packages/ClickPasteCore/`: the app's logic as a local Swift package, with its tests
+- `Config/`: build settings, the iCloud entitlements, and the optional local signing config
+- `Tools/`: the scripted hand test, the release script and the icon generator
+- `project.yml`: the XcodeGen spec the Xcode project is generated from
 
-`Tools/handtest.sh` is a scripted hand test of the things unit tests cannot reach. It builds the app, starts it on a scratch library and drives it with synthetic clicks and keys: first a scratch TextEdit document (pointer menu by click and by hotkey, pasting, clipboard restore, Recently Used, the fill-in panel, live library changes, and that ordinary right-clicks are left alone), then the library window (new entry, rename, autosave, undo, a change on disk, saving on close and on quit). It takes about two minutes, moves the pointer and types, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running. Your saved ClickPaste settings are put back afterwards.
+Unit tests:
+
+```sh
+xcodebuild -project ClickPaste.xcodeproj -scheme ClickPaste -destination 'platform=macOS' test
+```
+
+`Tools/handtest.sh` is a scripted hand test of what unit tests cannot reach. It builds the app, starts it on a scratch library and drives it with real clicks and keys against a scratch TextEdit document and the library window. It takes about two minutes and moves the pointer, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running.
+
+Launch arguments that help while developing:
+
+| Argument | Effect |
+| --- | --- |
+| `-LibraryPath <folder>` | Use this folder as the library |
+| `-ICloudFolderPath <folder>` | Treat this folder as the iCloud folder |
+| `-OpenLibraryAtLaunch YES` | Open the library window at launch |
+| `-OpenSettingsAtLaunch YES` | Open the Settings window at launch |
+| `-ShowWelcomeAtLaunch YES` | Show the welcome window at launch |
+| `-HasSeenWelcome YES` | Do not show the welcome window |
 
 ## Licence
 

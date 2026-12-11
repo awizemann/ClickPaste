@@ -13,6 +13,11 @@ final class LibraryModel {
     let placement: LibraryPlacement
     /// The library folder.
     var location: URL { placement.url }
+    /// Whether the library is in the app's iCloud folder.
+    var isInICloud: Bool {
+        if case .iCloud = placement { return true }
+        return false
+    }
     /// Holds the current tree and makes every edit to the library.
     let editor: LibraryEditor
     /// The latest tree read from disk (or written by the library window).

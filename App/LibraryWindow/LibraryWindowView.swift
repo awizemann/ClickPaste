@@ -46,13 +46,15 @@ enum PendingDeletion: Identifiable {
 struct LibraryWindowView: View {
     @Bindable var editor: LibraryEditor
     let blankValues: BlankValuesStore
+    /// Whether the library is in iCloud; shown at the foot of the sidebar.
+    let inICloud: Bool
 
     @FocusState private var focus: LibraryFocus?
     @State private var pendingDeletion: PendingDeletion?
 
     var body: some View {
         NavigationSplitView {
-            LibrarySidebar(editor: editor, focus: $focus) { pendingDeletion = .folder($0) }
+            LibrarySidebar(editor: editor, focus: $focus, inICloud: inICloud) { pendingDeletion = .folder($0) }
                 // No toolbar: the window keeps a plain title bar, as in the design.
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 216, max: 320)
@@ -109,6 +111,7 @@ struct LibraryWindowView: View {
 private struct LibrarySidebar: View {
     @Bindable var editor: LibraryEditor
     var focus: FocusState<LibraryFocus?>.Binding
+    let inICloud: Bool
     let onDelete: (Folder) -> Void
 
     @State private var folderNameDraft = ""
@@ -144,7 +147,8 @@ private struct LibrarySidebar: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 Divider()
-                Label("Stored on this Mac", systemImage: "internaldrive")
+                Label(inICloud ? "Stored in iCloud Drive" : "Stored on this Mac",
+                      systemImage: inICloud ? "icloud" : "internaldrive")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -16,9 +16,13 @@ final class LibraryWindowController: NSObject, NSWindowDelegate {
     private let blankValues: BlankValuesStore
     private var window: NSWindow?
 
-    init(editor: LibraryEditor, blankValues: BlankValuesStore) {
+    /// Whether the library is in iCloud; shown at the foot of the sidebar.
+    private let inICloud: Bool
+
+    init(editor: LibraryEditor, blankValues: BlankValuesStore, inICloud: Bool) {
         self.editor = editor
         self.blankValues = blankValues
+        self.inICloud = inICloud
     }
 
     /// Shows the window in front, with keyboard focus.
@@ -45,7 +49,7 @@ final class LibraryWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.contentMinSize = NSSize(width: 760, height: 440)
-        let host = NSHostingController(rootView: LibraryWindowView(editor: editor, blankValues: blankValues))
+        let host = NSHostingController(rootView: LibraryWindowView(editor: editor, blankValues: blankValues, inICloud: inICloud))
         host.sizingOptions = []
         window.contentViewController = host
         window.setContentSize(Self.defaultSize)

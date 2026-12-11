@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var paster = Paster { [weak self] reason in self?.pasteRefused(reason) }
     private let blankValues = BlankValuesStore()
     private lazy var fillIn = FillInController(lastValues: blankValues)
-    private lazy var libraryWindow = LibraryWindowController(editor: library.editor, blankValues: blankValues)
+    private lazy var libraryWindow = LibraryWindowController(editor: library.editor, blankValues: blankValues, inICloud: library.isInICloud)
 
     private lazy var menu = PointerMenuPresenter(
         library: { [weak self] in self?.library.root ?? Folder(relativePath: "", name: "") },
