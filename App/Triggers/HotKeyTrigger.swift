@@ -26,7 +26,7 @@ final class HotKeyTrigger {
     private let onTrigger: @MainActor () -> Void
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
-    private let logger = Logger(subsystem: "com.wizemann.ClickPaste", category: "Triggers")
+    private let logger = Logger(subsystem: "com.clickpaste.app", category: "Triggers")
 
     /// - Parameter onTrigger: Called on the main actor, after the Carbon handler has returned,
     ///   each time the shortcut is pressed.

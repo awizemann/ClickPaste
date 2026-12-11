@@ -15,7 +15,7 @@ final class Paster {
     /// (see nspasteboard.org).
     private static let transientType = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
 
-    private let logger = Logger(subsystem: "com.wizemann.ClickPaste", category: "Paste")
+    private let logger = Logger(subsystem: "com.clickpaste.app", category: "Paste")
 
     /// Pastes `finalText` (the entry's text after any later processing) into `target`.
     /// Exactly one trailing line break is dropped first (`PasteText.prepared`).

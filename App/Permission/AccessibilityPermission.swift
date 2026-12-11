@@ -12,7 +12,7 @@ final class AccessibilityPermission {
     private(set) var isGranted = AXIsProcessTrusted()
 
     @ObservationIgnored private var pollTask: Task<Void, Never>?
-    @ObservationIgnored private let logger = Logger(subsystem: "com.wizemann.ClickPaste", category: "Permission")
+    @ObservationIgnored private let logger = Logger(subsystem: "com.clickpaste.app", category: "Permission")
 
     /// Calls `onGranted` once the permission is granted: immediately if it already is; otherwise
     /// shows the standard system prompt once and checks again about once a second.

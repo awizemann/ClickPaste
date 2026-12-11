@@ -11,7 +11,7 @@ if pgrep -xq ClickPaste; then echo "Quit ClickPaste first (two copies would both
 if pgrep -xq TextEdit; then echo "Quit TextEdit first (the test opens and closes it)."; exit 2; fi
 
 WORK="$(mktemp -d -t clickpaste-handtest)"
-DOMAIN="com.wizemann.ClickPaste"
+DOMAIN="com.clickpaste.app"
 APP_PID=""
 cleanup() {
   [[ -n "$APP_PID" ]] && kill "$APP_PID" 2>/dev/null

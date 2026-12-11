@@ -15,7 +15,7 @@ final class RightClickTap {
     private var port: CFMachPort?
     private var source: CFRunLoopSource?
     private var swallowNextRightUp = false
-    private let logger = Logger(subsystem: "com.wizemann.ClickPaste", category: "Triggers")
+    private let logger = Logger(subsystem: "com.clickpaste.app", category: "Triggers")
 
     /// - Parameter onTrigger: Called on the main actor, after the tap callback has returned,
     ///   each time Option + right-click is detected.

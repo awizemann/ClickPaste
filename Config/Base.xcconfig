@@ -3,7 +3,7 @@
 // which is untracked. Copy Local.example.xcconfig to Local.xcconfig to create it.
 
 PRODUCT_NAME = ClickPaste
-PRODUCT_BUNDLE_IDENTIFIER = com.wizemann.ClickPaste
+PRODUCT_BUNDLE_IDENTIFIER = com.clickpaste.app
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 

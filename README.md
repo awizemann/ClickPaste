@@ -82,3 +82,7 @@ Choose "Open Library…" from the menu bar item or the pointer menu to manage en
 Unit tests run with the `xcodebuild … test` command above.
 
 `Tools/handtest.sh` is a scripted hand test of the things unit tests cannot reach. It builds the app, starts it on a scratch library and drives it with synthetic clicks and keys: first a scratch TextEdit document (pointer menu by click and by hotkey, pasting, clipboard restore, Recently Used, the fill-in panel, live library changes, and that ordinary right-clicks are left alone), then the library window (new entry, rename, autosave, undo, a change on disk, saving on close and on quit). It takes about two minutes, moves the pointer and types, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running. Your saved ClickPaste settings are put back afterwards.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

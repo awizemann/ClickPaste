@@ -18,7 +18,7 @@ final class LibraryModel {
 
     private let store: LibraryStore
     private var watchTask: Task<Void, Never>?
-    private let logger = Logger(subsystem: "com.wizemann.ClickPaste", category: "Library")
+    private let logger = Logger(subsystem: "com.clickpaste.app", category: "Library")
 
     init(location: URL = LibraryLocation.resolve()) {
         self.location = location
