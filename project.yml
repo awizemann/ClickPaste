@@ -1,0 +1,41 @@
+name: ClickPaste
+
+options:
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+packages:
+  ClickPasteCore:
+    path: Packages/ClickPasteCore
+
+targets:
+  ClickPaste:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    dependencies:
+      - package: ClickPasteCore
+        product: ClickPasteCore
+
+schemes:
+  ClickPaste:
+    build:
+      targets:
+        ClickPaste: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: ClickPasteCore/ClickPasteCoreTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

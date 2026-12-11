@@ -1,0 +1,9 @@
+// Copy this file to Config/Local.xcconfig (untracked) to sign with your own team.
+// Without Local.xcconfig the app is signed to run locally (ad-hoc).
+// Find your team ID in Xcode > Settings > Accounts, or at developer.apple.com > Membership.
+
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+CODE_SIGN_IDENTITY = Apple Development
+
+// Optional: use your own bundle identifier.
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.ClickPaste

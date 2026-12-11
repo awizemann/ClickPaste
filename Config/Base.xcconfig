@@ -1,0 +1,30 @@
+// Base build settings for the ClickPaste app target.
+// Developer-specific values (signing team, bundle id override) go in Local.xcconfig,
+// which is untracked. Copy Local.example.xcconfig to Local.xcconfig to create it.
+
+PRODUCT_NAME = ClickPaste
+PRODUCT_BUNDLE_IDENTIFIER = com.wizemann.ClickPaste
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+MACOSX_DEPLOYMENT_TARGET = 15.0
+SWIFT_VERSION = 6.0
+
+// Info.plist is generated from build settings. Menu bar only: no Dock icon.
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_LSUIElement = YES
+INFOPLIST_KEY_CFBundleDisplayName = ClickPaste
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity
+INFOPLIST_KEY_NSHumanReadableCopyright =
+
+// Not sandboxed (the app needs the Accessibility permission). Hardened runtime on.
+ENABLE_APP_SANDBOX = NO
+ENABLE_HARDENED_RUNTIME = YES
+
+// Signing: with no team, sign to run locally (ad-hoc). Local.xcconfig sets a team
+// and switches to Apple Development for automatic signing.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"
