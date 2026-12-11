@@ -33,3 +33,6 @@ ClickPaste is Alan's personal, open-source Mac menu bar utility for inserting sa
 - [decision] Minimum system is macOS 15
 - [decision] Licence is MIT (LICENSE file at the repo root, copyright Alan Wizemann)
 - [decision] Next slice is S8 (settings, first run, release), starting with an app icon; iCloud (S6) comes after
+
+## Relations
+- relates_to [[clickpaste/operations/testing-clickpaste-by-hand-and-by-script]]

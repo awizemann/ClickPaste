@@ -5,9 +5,11 @@ permalink: clickpaste/operations/testing-clickpaste-by-hand-and-by-script
 tags: [testing, accessibility, signing, handtest]
 source_paths: [Tools/handtest.sh, Tools/HandTest/main.swift, Config/Base.xcconfig, App/Library/LibraryLocation.swift]
 source_paths_inferred: false
-source_sha: 09404498831eceb78d27c7f4e375387bedd1c42c
+source_sha: f596698ceef7c84546dfa46ba942dd489c83d969
 created: 2026-12-11
 updated: 2026-12-11
+reviewed: 2026-12-11
+reviewed_by: audit:claude-code (background)
 ---
 
 How the parts of ClickPaste that unit tests cannot reach (click interception, the pointer menu, pasting, the fill-in panel) are tested, and the signing facts that affect it. Learned 2026-12-10/11 while building slices S4 and S5.
@@ -21,3 +23,10 @@ How the parts of ClickPaste that unit tests cannot reach (click interception, th
 
 
 - [fact] Since 2026-12-11 Tools/handtest.sh also runs Tools/WindowTest (library window: new entry, rename, autosave, undo, change on disk, save on close and on quit), launching the app with -OpenLibraryAtLaunch YES; a quit that reaches the app's save-on-quit code is sent with NSRunningApplication.terminate(), not kill
+
+
+## Release build and README screenshots (2026-12-11, commit 9325641)
+
+- [fact] `NOTARY_PROFILE=<profile> Tools/release.sh` archives, exports with Developer ID (automatic signing, `-allowProvisioningUpdates`, iCloud environment Production), notarises, staples and zips into `build/release/` (git-ignored). Modelled on Scarf's `scripts/release.sh` and Assistant's `scripts/notarize.sh`. First run on Alan's Mac used his existing notarytool keychain profile (the one Scarf's release script names); Apple accepted the app and Gatekeeper reports "Notarized Developer ID". The exported app keeps the iCloud entitlements.
+- [gotcha] In a `set -o pipefail` script, `codesign -dvv | grep -q` fails falsely because grep closes the pipe early; read the output into a variable first.
+- [fact] README screenshots live in `assets/screenshots/` and were taken from the app running on a demo library through `-ICloudFolderPath`, capturing only the app's own windows (`screencapture -l <window id>`); the pointer menu was captured over the app's own library window. `pgrep -f` on the app path can match the launching shell, so use `pgrep -x ClickPaste`.
