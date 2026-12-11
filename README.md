@@ -4,7 +4,24 @@ ClickPaste is a macOS menu bar utility for pasting saved text. Hold Option and r
 
 ## Status
 
-Early development. The app currently shows a menu bar item with a Quit command; the menu, library and paste features are being built.
+Early development. The pointer menu, the library folder and the fill-in panel for blanks work; the library window and settings are still to come.
+
+## Using it
+
+Open the menu at the pointer in any app with either trigger:
+
+- Option + right-click
+- Control + Option + V
+
+Option + right-click and the paste itself need the Accessibility permission (the app asks on first launch). Pick an entry and its text is pasted where you were typing. If the entry has blanks, a small panel asks for them first: Return inserts, Esc cancels.
+
+## The library
+
+The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the menu bar item has "Show Library in Finder"). It is created with a few starter entries the first time the app runs. To use another folder, set the `LibraryPath` user default, for example by launching with `-LibraryPath /some/folder`.
+
+- One `.txt` or `.md` file per entry; the file name is the menu title and the contents are the text inserted.
+- Each folder becomes a submenu.
+- `{{name}}` in the text is a blank you fill in before pasting; `{{name:default}}` gives it a default.
 
 ## Requirements
 

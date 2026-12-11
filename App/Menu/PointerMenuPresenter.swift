@@ -12,16 +12,20 @@ struct PasteTarget {
 @MainActor
 final class PointerMenuPresenter: NSObject {
     private let library: () -> Folder
+    private let recents: () -> [Entry]
     private let onPick: (Entry, PasteTarget) -> Void
     private var isOpen = false
     private var pickedEntry: Entry?
 
     /// - Parameters:
     ///   - library: Returns the library to show, read each time the menu opens.
+    ///   - recents: Returns the recently used entries to show on top, most recent first.
     ///   - onPick: Called after the menu has closed with the picked entry and the app that was in
     ///     front when it opened.
-    init(library: @escaping () -> Folder, onPick: @escaping (Entry, PasteTarget) -> Void) {
+    init(library: @escaping () -> Folder, recents: @escaping () -> [Entry],
+         onPick: @escaping (Entry, PasteTarget) -> Void) {
         self.library = library
+        self.recents = recents
         self.onPick = onPick
     }
 
@@ -32,8 +36,17 @@ final class PointerMenuPresenter: NSObject {
         let root = library()
         let menu = NSMenu()
         menu.autoenablesItems = false
+
+        let recent = recents()
+        if !recent.isEmpty {
+            menu.addItem(.sectionHeader(title: "Recently Used"))
+            for entry in recent {
+                menu.addItem(entryItem(entry))
+            }
+            menu.addItem(.separator())
+        }
         addContents(of: root, to: menu)
-        if !menu.items.isEmpty {
+        if !menu.items.isEmpty, menu.items.last?.isSeparatorItem == false {
             menu.addItem(.separator())
         }
         // No windows yet for these two; later slices enable them.
@@ -56,10 +69,7 @@ final class PointerMenuPresenter: NSObject {
     /// Root-level entries first, then each non-empty folder as a submenu.
     private func addContents(of folder: Folder, to menu: NSMenu) {
         for entry in folder.entries {
-            let item = NSMenuItem(title: entry.title, action: #selector(pick(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = entry
-            menu.addItem(item)
+            menu.addItem(entryItem(entry))
         }
         for subfolder in folder.subfolders where !subfolder.isEmpty {
             let item = NSMenuItem(title: subfolder.name, action: nil, keyEquivalent: "")
@@ -69,6 +79,18 @@ final class PointerMenuPresenter: NSObject {
             item.submenu = submenu
             menu.addItem(item)
         }
+    }
+
+    /// An entry's item, with a "2 blanks" style badge when its text has blanks.
+    private func entryItem(_ entry: Entry) -> NSMenuItem {
+        let item = NSMenuItem(title: entry.title, action: #selector(pick(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = entry
+        let blankCount = BlankTemplate(entry.body).blanks.count
+        if blankCount > 0 {
+            item.badge = NSMenuItemBadge(string: blankCount == 1 ? "1 blank" : "\(blankCount) blanks")
+        }
+        return item
     }
 
     private func disabledItem(_ title: String) -> NSMenuItem {
