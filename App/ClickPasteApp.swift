@@ -11,6 +11,9 @@ struct ClickPasteApp: App {
         MenuBarExtra("ClickPaste", systemImage: "doc.on.clipboard") {
             PermissionStatusMenuItems(permission: appDelegate.permission)
             Divider()
+            Button("Open Library…") {
+                appDelegate.openLibrary()
+            }
             Button("Show Library in Finder") {
                 appDelegate.library.showInFinder()
             }

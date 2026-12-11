@@ -4,12 +4,17 @@ import os
 
 /// The app's view of the library: the current folder tree, kept up to date from disk for the
 /// app's lifetime.
+///
+/// The tree itself lives in ``editor`` (the library window's model), so the pointer menu and the
+/// window share one copy of it.
 @MainActor
 final class LibraryModel {
     /// The library folder.
     let location: URL
-    /// The latest tree read from disk.
-    private(set) var root: Folder
+    /// Holds the current tree and makes every edit to the library.
+    let editor: LibraryEditor
+    /// The latest tree read from disk (or written by the library window).
+    var root: Folder { editor.root }
 
     private let store: LibraryStore
     private var watchTask: Task<Void, Never>?
@@ -18,17 +23,17 @@ final class LibraryModel {
     init(location: URL = LibraryLocation.resolve()) {
         self.location = location
         store = LibraryStore(root: location)
-        root = Folder(relativePath: "", name: location.lastPathComponent)
+        editor = LibraryEditor(store: store)
     }
 
     /// Creates and seeds the library on first run, reads it, and starts following changes.
     func start() {
         guard watchTask == nil else { return }
         prepareFolder()
-        root = store.load()
+        editor.reload()
         watchTask = Task { [store, logger, weak self] in
             for await tree in store.updates() {
-                self?.root = tree
+                self?.editor.apply(tree)
             }
             logger.error("Stopped following library changes at \(store.root.path, privacy: .public)")
         }

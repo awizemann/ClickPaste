@@ -4,7 +4,7 @@ ClickPaste is a macOS menu bar utility for pasting saved text. Hold Option and r
 
 ## Status
 
-Early development. The pointer menu, the library folder and the fill-in panel for blanks work; the library window and settings are still to come.
+Early development. The pointer menu, the library folder, the fill-in panel for blanks and the library window work; settings are still to come.
 
 ## Using it
 
@@ -22,6 +22,10 @@ The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the
 - One `.txt` or `.md` file per entry; the file name is the menu title and the contents are the text inserted.
 - Each folder becomes a submenu.
 - `{{name}}` in the text is a blank you fill in before pasting; `{{name:default}}` gives it a default.
+
+## The library window
+
+Choose "Open Library…" from the menu bar item or the pointer menu to manage entries in one window: folders on the left (with All Entries and Recently Used), the entries of the chosen folder (or search results from the whole library) in the middle, and the selected entry's menu title and text on the right, with its blanks highlighted and listed. The window edits the same files the menu reads, so every change shows up in the menu at once. Text is saved automatically shortly after you stop typing, and when you switch entries, close the window or quit. Deleting an entry or folder moves it to the Trash. To open the window at launch, set the `OpenLibraryAtLaunch` user default (for example `-OpenLibraryAtLaunch YES`).
 
 ## Requirements
 
@@ -77,4 +81,4 @@ The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the
 
 Unit tests run with the `xcodebuild … test` command above.
 
-`Tools/handtest.sh` is a scripted hand test of the things unit tests cannot reach: it builds the app, starts it on a scratch library, opens a scratch TextEdit document and drives it with synthetic clicks and keys (pointer menu by click and by hotkey, pasting, clipboard restore, Recently Used, the fill-in panel, live library changes, and that ordinary right-clicks are left alone). It takes about a minute, moves the pointer and types, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running. Your saved ClickPaste settings are put back afterwards.
+`Tools/handtest.sh` is a scripted hand test of the things unit tests cannot reach. It builds the app, starts it on a scratch library and drives it with synthetic clicks and keys: first a scratch TextEdit document (pointer menu by click and by hotkey, pasting, clipboard restore, Recently Used, the fill-in panel, live library changes, and that ordinary right-clicks are left alone), then the library window (new entry, rename, autosave, undo, a change on disk, saving on close and on quit). It takes about two minutes, moves the pointer and types, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running. Your saved ClickPaste settings are put back afterwards.

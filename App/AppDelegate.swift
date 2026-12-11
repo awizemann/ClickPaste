@@ -13,7 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let library = LibraryModel()
     private let recents = RecentsStore()
     private let paster = Paster()
-    private let fillIn = FillInController()
+    private let blankValues = BlankValuesStore()
+    private lazy var fillIn = FillInController(lastValues: blankValues)
+    private lazy var libraryWindow = LibraryWindowController(editor: library.editor, blankValues: blankValues)
 
     private lazy var menu = PointerMenuPresenter(
         library: { [weak self] in self?.library.root ?? Folder(relativePath: "", name: "") },
@@ -21,18 +23,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return [] }
             return self.recents.entries(in: self.library.root)
         },
-        onPick: { [weak self] entry, target in self?.entryPicked(entry, target: target) }
+        onPick: { [weak self] entry, target in self?.entryPicked(entry, target: target) },
+        onOpenLibrary: { [weak self] in self?.openLibrary() }
     )
     private lazy var rightClickTap = RightClickTap { [weak self] in self?.showMenu() }
     private lazy var hotKey = HotKeyTrigger { [weak self] in self?.showMenu() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         library.start()
+        updateRecentsInLibraryWindow()
         hotKey.register()
         // The tap needs the Accessibility permission; without it, nothing is intercepted.
         permission.whenGranted { [weak self] in
             self?.rightClickTap.install()
         }
+        if UserDefaults.standard.bool(forKey: LibraryWindowController.openAtLaunchKey) {
+            openLibrary()
+        }
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // Text still being edited in the library window is written before quitting. If it cannot
+        // be written, the user decides whether to quit and lose it.
+        if library.editor.flush() { return .terminateNow }
+        let reason = library.editor.lastError?.message ?? ""
+        library.editor.lastError = nil
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Your latest changes could not be saved"
+        alert.informativeText = (reason.isEmpty ? "" : reason + "\n\n")
+            + "If you quit now, the unsaved text in the library window will be lost."
+        alert.addButton(withTitle: "Don’t Quit")
+        alert.addButton(withTitle: "Quit Anyway")
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn {
+            openLibrary()
+            return .terminateCancel
+        }
+        return .terminateNow
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -40,6 +68,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         rightClickTap.uninstall()
         hotKey.unregister()
         library.stop()
+    }
+
+    /// Opens the library window (creating it the first time) and brings it to the front.
+    func openLibrary() {
+        libraryWindow.show()
     }
 
     /// Opens the pointer menu, first closing (as cancelled) any fill-in panel still open.
@@ -65,6 +98,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Hands the final text to the paster and records the entry as recently used.
     private func insert(_ finalText: String, from entry: Entry, into target: PasteTarget) {
         recents.record(entry)
+        updateRecentsInLibraryWindow()
         paster.paste(finalText, into: target)
+    }
+
+    /// Hands the recently used entries to the library window's model.
+    private func updateRecentsInLibraryWindow() {
+        library.editor.recentIDs = recents.entries(in: library.root).map(\.id)
     }
 }

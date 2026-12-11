@@ -14,19 +14,23 @@ final class PointerMenuPresenter: NSObject {
     private let library: () -> Folder
     private let recents: () -> [Entry]
     private let onPick: (Entry, PasteTarget) -> Void
+    private let onOpenLibrary: () -> Void
     private var isOpen = false
     private var pickedEntry: Entry?
+    private var openLibraryPicked = false
 
     /// - Parameters:
     ///   - library: Returns the library to show, read each time the menu opens.
     ///   - recents: Returns the recently used entries to show on top, most recent first.
     ///   - onPick: Called after the menu has closed with the picked entry and the app that was in
     ///     front when it opened.
+    ///   - onOpenLibrary: Called after the menu has closed when "Open Library…" was picked.
     init(library: @escaping () -> Folder, recents: @escaping () -> [Entry],
-         onPick: @escaping (Entry, PasteTarget) -> Void) {
+         onPick: @escaping (Entry, PasteTarget) -> Void, onOpenLibrary: @escaping () -> Void) {
         self.library = library
         self.recents = recents
         self.onPick = onPick
+        self.onOpenLibrary = onOpenLibrary
     }
 
     /// Shows the menu at the pointer. Ignored while the menu is already open.
@@ -49,12 +53,15 @@ final class PointerMenuPresenter: NSObject {
         if !menu.items.isEmpty, menu.items.last?.isSeparatorItem == false {
             menu.addItem(.separator())
         }
-        // No windows yet for these two; later slices enable them.
-        menu.addItem(disabledItem("Open Library…"))
+        let openLibrary = NSMenuItem(title: "Open Library…", action: #selector(openLibraryClicked(_:)), keyEquivalent: "")
+        openLibrary.target = self
+        menu.addItem(openLibrary)
+        // No settings window yet; a later slice enables it.
         menu.addItem(disabledItem("Settings…"))
 
         isOpen = true
         pickedEntry = nil
+        openLibraryPicked = false
         // `popUp` runs the menu's own tracking loop and returns once it closes. With no view,
         // it does not activate this app.
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
@@ -63,6 +70,9 @@ final class PointerMenuPresenter: NSObject {
         if let entry = pickedEntry {
             pickedEntry = nil
             onPick(entry, target)
+        } else if openLibraryPicked {
+            openLibraryPicked = false
+            onOpenLibrary()
         }
     }
 
@@ -101,5 +111,9 @@ final class PointerMenuPresenter: NSObject {
 
     @objc private func pick(_ sender: NSMenuItem) {
         pickedEntry = sender.representedObject as? Entry
+    }
+
+    @objc private func openLibraryClicked(_ sender: NSMenuItem) {
+        openLibraryPicked = true
     }
 }

@@ -11,18 +11,6 @@ final class FillInController: NSObject, NSTextFieldDelegate {
     private static let previewInset = NSSize(width: 8, height: 8)
     private static let previewFont = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
 
-    /// The design's amber for blanks (#8A4B00 on #FCEBD3), with a dark mode equivalent.
-    private static let amberText = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor(srgbRed: 0xF6 / 255, green: 0xC6 / 255, blue: 0x8B / 255, alpha: 1)
-            : NSColor(srgbRed: 0x8A / 255, green: 0x4B / 255, blue: 0x00 / 255, alpha: 1)
-    }
-    private static let amberBackground = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor(srgbRed: 0x4D / 255, green: 0x32 / 255, blue: 0x16 / 255, alpha: 1)
-            : NSColor(srgbRed: 0xFC / 255, green: 0xEB / 255, blue: 0xD3 / 255, alpha: 1)
-    }
-
     /// What is on screen while the panel is open.
     private struct Session {
         let panel: FillInPanel
@@ -133,7 +121,7 @@ final class FillInController: NSObject, NSTextFieldDelegate {
         let defaults = Dictionary(session.blanks.map { ($0.name, $0.defaultValue) }) { first, _ in first }
         let plain: [NSAttributedString.Key: Any] = [.font: Self.previewFont, .foregroundColor: NSColor.labelColor]
         let highlighted: [NSAttributedString.Key: Any] = [
-            .font: Self.previewFont, .foregroundColor: Self.amberText, .backgroundColor: Self.amberBackground,
+            .font: Self.previewFont, .foregroundColor: BlankHighlight.text, .backgroundColor: BlankHighlight.background,
         ]
 
         let text = NSMutableAttributedString()
