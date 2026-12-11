@@ -4,16 +4,16 @@ ClickPaste is a macOS menu bar utility for pasting saved text. Hold Option and r
 
 ## Status
 
-Early development. The pointer menu, the library folder, the fill-in panel for blanks and the library window work; settings are still to come.
+Early development. The pointer menu, the library folder, the fill-in panel for blanks, the library window, the Settings window and the welcome window work.
 
 ## Using it
 
 Open the menu at the pointer in any app with either trigger:
 
 - Option + right-click
-- Control + Option + V
+- Control + Option + V (you can change it in Settings)
 
-Option + right-click and the paste itself need the Accessibility permission (the app asks on first launch). Pick an entry and its text is pasted where you were typing. If the entry has blanks, a small panel asks for them first: Return inserts, Esc cancels.
+Option + right-click and the paste itself need the Accessibility permission. On first launch, and whenever the permission is missing, a welcome window explains it and has a button that opens System Settings; its status changes to granted as soon as you switch ClickPaste on. Pick an entry and its text is pasted where you were typing. If the entry has blanks, a small panel asks for them first: Return inserts, Esc cancels. If a paste is not possible (no permission, you switched apps, or the field uses secure input), a short notice near the pointer says why.
 
 ## The library
 
@@ -26,6 +26,17 @@ The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the
 ## The library window
 
 Choose "Open Library…" from the menu bar item or the pointer menu to manage entries in one window: folders on the left (with All Entries and Recently Used), the entries of the chosen folder (or search results from the whole library) in the middle, and the selected entry's menu title and text on the right, with its blanks highlighted and listed. The window edits the same files the menu reads, so every change shows up in the menu at once. Text is saved automatically shortly after you stop typing, and when you switch entries, close the window or quit. Deleting an entry or folder moves it to the Trash. To open the window at launch, set the `OpenLibraryAtLaunch` user default (for example `-OpenLibraryAtLaunch YES`).
+
+## Settings
+
+Choose "Settings…" from the menu bar item (Cmd-,) or the pointer menu:
+
+- **Triggers**: switch Option + right-click on or off (off means ordinary right-clicks are never even looked at), and set the keyboard shortcut. Click the shortcut, then press the new combination; it must include Control, Option or Command. Esc cancels, and "Reset" puts back Control + Option + V. If the system refuses a shortcut, the previous one stays.
+- **General**: open ClickPaste at login.
+- **Permission**: whether the Accessibility permission is granted, with a way to System Settings when it is not.
+- **Library**: where the library folder is, with "Show in Finder".
+
+Settings are kept in the app's user defaults (`HotKey`, `RightClickTriggerEnabled`, `HasSeenWelcome`). For testing, `-OpenSettingsAtLaunch YES` opens the Settings window and `-ShowWelcomeAtLaunch YES` the welcome window at launch.
 
 ## Requirements
 

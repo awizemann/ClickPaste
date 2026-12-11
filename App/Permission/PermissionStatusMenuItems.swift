@@ -4,14 +4,19 @@ import SwiftUI
 /// settings while the permission is missing.
 struct PermissionStatusMenuItems: View {
     let permission: AccessibilityPermission
+    let settings: SettingsStore
 
     var body: some View {
         if permission.isGranted {
-            Text("Ready: Option + right-click or \(HotKeyTrigger.combination.displayString)")
+            if settings.rightClickTriggerEnabled {
+                Text("Ready: Option + right-click or \(settings.hotKey.displayString)")
+            } else {
+                Text("Ready: \(settings.hotKey.displayString)")
+            }
         } else {
             Text("Needs Accessibility permission")
             Button("Open Accessibility Settings…") {
-                permission.openSettings()
+                permission.requestAccess()
             }
         }
     }

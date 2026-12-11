@@ -2,7 +2,7 @@ import AppKit
 import ClickPasteCore
 
 /// Owns the AppKit side of ClickPaste: the library, the triggers, the pointer menu, the fill-in
-/// panel and pasting.
+/// panel, pasting, and the Settings and welcome windows.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Extra wait after the fill-in panel closes, so keyboard focus is back in the target app
@@ -10,9 +10,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let panelCloseDelay: Duration = .milliseconds(30)
 
     let permission = AccessibilityPermission()
+    let settings = SettingsStore()
     let library = LibraryModel()
     private let recents = RecentsStore()
-    private let paster = Paster()
+    private let loginItem = LoginItem()
+    private let refusedNotice = RefusedPasteNotice()
+    private lazy var paster = Paster { [weak self] reason in self?.pasteRefused(reason) }
     private let blankValues = BlankValuesStore()
     private lazy var fillIn = FillInController(lastValues: blankValues)
     private lazy var libraryWindow = LibraryWindowController(editor: library.editor, blankValues: blankValues)
@@ -24,21 +27,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return self.recents.entries(in: self.library.root)
         },
         onPick: { [weak self] entry, target in self?.entryPicked(entry, target: target) },
-        onOpenLibrary: { [weak self] in self?.openLibrary() }
+        onOpenLibrary: { [weak self] in self?.openLibrary() },
+        onOpenSettings: { [weak self] in self?.openSettings() }
     )
     private lazy var rightClickTap = RightClickTap { [weak self] in self?.showMenu() }
-    private lazy var hotKey = HotKeyTrigger { [weak self] in self?.showMenu() }
+    private lazy var hotKey = HotKeyTrigger(hotKey: settings.hotKey) { [weak self] in self?.showMenu() }
+    private lazy var shortcut = ShortcutSetting(store: settings, trigger: hotKey)
+    private lazy var settingsWindow = SettingsWindowController(shortcut: shortcut) { [unowned self] in
+        SettingsView(
+            store: settings,
+            shortcut: shortcut,
+            loginItem: loginItem,
+            permission: permission,
+            libraryPath: library.location.path,
+            onRightClickTriggerChanged: { [weak self] in self?.updateRightClickTap() },
+            onShowLibraryInFinder: { [weak self] in self?.library.showInFinder() }
+        )
+    }
+    private lazy var welcomeWindow = WelcomeWindowController(permission: permission, settings: settings) { [weak self] in
+        self?.openLibrary()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         library.start()
         updateRecentsInLibraryWindow()
         hotKey.register()
-        // The tap needs the Accessibility permission; without it, nothing is intercepted.
-        permission.whenGranted { [weak self] in
-            self?.rightClickTap.install()
+        // Installs or removes the tap now and whenever the permission changes. Nothing is asked
+        // here: the welcome window explains the permission and opens System Settings on request.
+        permission.startObserving { [weak self] in
+            self?.updateRightClickTap()
+        }
+        if WelcomePolicy.showsAtLaunch(accessibilityGranted: permission.isGranted,
+                                       hasSeenWelcome: settings.hasSeenWelcome,
+                                       forced: settings.showWelcomeAtLaunch) {
+            welcomeWindow.show()
         }
         if UserDefaults.standard.bool(forKey: LibraryWindowController.openAtLaunchKey) {
             openLibrary()
+        }
+        if settings.openSettingsAtLaunch {
+            openSettings()
         }
     }
 
@@ -64,7 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        permission.stopWaiting()
+        permission.stopObserving()
+        refusedNotice.dismiss()
         rightClickTap.uninstall()
         hotKey.unregister()
         library.stop()
@@ -73,6 +102,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opens the library window (creating it the first time) and brings it to the front.
     func openLibrary() {
         libraryWindow.show()
+    }
+
+    /// Opens the Settings window (creating it the first time) and brings it to the front.
+    func openSettings() {
+        settingsWindow.show()
+    }
+
+    /// Installs the Option + right-click tap when it is switched on and the permission is
+    /// granted; removes it otherwise, so ordinary right-clicks are not even looked at.
+    private func updateRightClickTap() {
+        if settings.rightClickTriggerEnabled, permission.isGranted {
+            rightClickTap.install()
+        } else {
+            rightClickTap.uninstall()
+        }
+    }
+
+    /// A paste was refused: say why, near the pointer. When the permission is missing, clicking
+    /// the notice opens the Settings window, which shows the way to turn it on.
+    private func pasteRefused(_ reason: PasteDecision.Reason) {
+        let onClick: (() -> Void)? = reason == .accessibilityNotGranted
+            ? { [weak self] in self?.openSettings() }
+            : nil
+        refusedNotice.show(reason, onClick: onClick)
     }
 
     /// Opens the pointer menu, first closing (as cancelled) any fill-in panel still open.

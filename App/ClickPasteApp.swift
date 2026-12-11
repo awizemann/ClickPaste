@@ -9,7 +9,7 @@ struct ClickPasteApp: App {
 
     var body: some Scene {
         MenuBarExtra("ClickPaste", systemImage: "doc.on.clipboard") {
-            PermissionStatusMenuItems(permission: appDelegate.permission)
+            PermissionStatusMenuItems(permission: appDelegate.permission, settings: appDelegate.settings)
             Divider()
             Button("Open Library…") {
                 appDelegate.openLibrary()
@@ -17,6 +17,11 @@ struct ClickPasteApp: App {
             Button("Show Library in Finder") {
                 appDelegate.library.showInFinder()
             }
+            Button("Settings…") {
+                appDelegate.openSettings()
+            }
+            .keyboardShortcut(",")
+            Divider()
             Button("Quit ClickPaste") {
                 NSApplication.shared.terminate(nil)
             }

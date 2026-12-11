@@ -41,7 +41,7 @@ printf 'ssh {{user}}@{{host:example.com}}' > "$WORK/library/Alpha/Two.txt"
 : > "$WORK/target.txt"
 
 echo "--- Pointer menu, paste and fill-in panel"
-"$BIN" -LibraryPath "$WORK/library" >/dev/null 2>&1 &
+"$BIN" -LibraryPath "$WORK/library" -HasSeenWelcome YES >/dev/null 2>&1 &
 APP_PID=$!
 sleep 3
 "$WORK/handtest" "$APP_PID" "$WORK/target.txt" "$WORK/library" || FAILED=1
@@ -49,7 +49,7 @@ kill "$APP_PID" 2>/dev/null; pkill -x TextEdit 2>/dev/null; sleep 1
 
 for PHASE in A B; do
   echo "--- Library window ($PHASE)"
-  "$BIN" -LibraryPath "$WORK/library" -OpenLibraryAtLaunch YES >/dev/null 2>&1 &
+  "$BIN" -LibraryPath "$WORK/library" -HasSeenWelcome YES -OpenLibraryAtLaunch YES >/dev/null 2>&1 &
   APP_PID=$!
   sleep 3
   "$WORK/windowtest" "$APP_PID" "$WORK/library" "$PHASE" || FAILED=1

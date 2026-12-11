@@ -16,6 +16,12 @@ final class Paster {
     private static let transientType = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
 
     private let logger = Logger(subsystem: "com.clickpaste.app", category: "Paste")
+    private let onRefused: @MainActor (PasteDecision.Reason) -> Void
+
+    /// - Parameter onRefused: Called when a paste is refused, with the reason, so the user can be told.
+    init(onRefused: @escaping @MainActor (PasteDecision.Reason) -> Void) {
+        self.onRefused = onRefused
+    }
 
     /// Pastes `finalText` (the entry's text after any later processing) into `target`.
     /// Exactly one trailing line break is dropped first (`PasteText.prepared`).
@@ -35,9 +41,9 @@ final class Paster {
             secureInputEnabled: IsSecureEventInputEnabled(),
             accessibilityGranted: AXIsProcessTrusted()
         )
-        guard decision == .paste else {
-            // A user-visible message for these cases comes in a later slice.
-            logger.notice("Not pasting: \(String(describing: decision), privacy: .public)")
+        if case .refuse(let reason) = decision {
+            logger.notice("Not pasting: \(String(describing: reason), privacy: .public)")
+            onRefused(reason)
             return
         }
 
