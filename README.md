@@ -72,3 +72,9 @@ The library is a folder: `~/Library/Application Support/ClickPaste/Library` (the
 - `Packages/ClickPasteCore/` – the app's core logic as a local Swift package, with its tests
 - `Config/` – build settings (`Base.xcconfig`) and the optional local signing config
 - `project.yml` – the XcodeGen spec the Xcode project is generated from
+
+## Testing
+
+Unit tests run with the `xcodebuild … test` command above.
+
+`Tools/handtest.sh` is a scripted hand test of the things unit tests cannot reach: it builds the app, starts it on a scratch library, opens a scratch TextEdit document and drives it with synthetic clicks and keys (pointer menu by click and by hotkey, pasting, clipboard restore, Recently Used, the fill-in panel, live library changes, and that ordinary right-clicks are left alone). It takes about a minute, moves the pointer and types, so leave the Mac alone while it runs. It needs the Accessibility permission for the terminal you run it from, and ClickPaste and TextEdit must not already be running. Your saved ClickPaste settings are put back afterwards.
