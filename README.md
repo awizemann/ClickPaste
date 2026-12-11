@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/awizemann/ClickPaste/releases/latest"><img src="https://img.shields.io/github/v/release/awizemann/ClickPaste?label=download" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-15+-blue" alt="macOS 15+">
   <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
@@ -58,7 +59,9 @@ Switch the Option + right-click trigger on or off, record your own keyboard shor
 
 ## Getting it
 
-There is no packaged download yet, so for now you build it yourself (about two minutes, see [Building](#building)). You need macOS 15 or later.
+**[Download the latest version](https://github.com/awizemann/ClickPaste/releases/latest)**. Unzip it and move ClickPaste to your Applications folder. You need macOS 15 or later.
+
+The download is signed and notarised by Apple, and it keeps itself up to date from then on. If you would rather build it yourself, see [Building](#building).
 
 ### The one permission
 
